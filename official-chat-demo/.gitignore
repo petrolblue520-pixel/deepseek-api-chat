@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+.pnpm-store/
+.cache/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+tmp/
+# 协议适配器自测的打包产物
+_test-out/

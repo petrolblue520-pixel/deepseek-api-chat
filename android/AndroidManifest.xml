@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.deepseek.apiclient"
+    android:versionCode="9"
+    android:versionName="1.7">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 拍照：ACTION_IMAGE_CAPTURE 本身不需要 CAMERA 权限；只有当本应用自己声明了
+         CAMERA 权限时，系统才会强制运行时授权。这里声明 + required=false，
+         保证无相机设备（模拟器 / 电视盒子）照样能装、照样能相册选图。 -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <!-- Android 11+ 包可见性：让 queryIntentActivities(IMAGE_CAPTURE) 还能枚举到相机 App，
+         才能把拍照 URI 显式授权给它们。Android 10 及以下忽略这个节点。 -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="image/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT" />
+        </intent>
+        <!-- 内置查看器的「用其他应用打开」：ACTION_VIEW + 常见附件类型。
+             声明这些只影响 queryIntentActivities 能否枚举到候选（用于显式补一层 grantUriPermission），
+             startActivity 本身的解析不受这里限制；找不到任何应用时壳侧会自动改成「保存到本机」。 -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/pdf" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="text/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="image/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.openxmlformats-officedocument.*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/msword" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.ms-powerpoint" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="DeepSeek API"
+        android:largeHeap="true"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|density"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 拍照用的极简 FileProvider（本工程没有 AndroidX，自己实现的 PhotoProvider）。
+             只服务 cache/shots 目录，authority = 包名.fileprovider；
+             不需要 file_paths.xml，也不需要任何存储权限。 -->
+        <provider
+            android:name=".PhotoProvider"
+            android:authorities="com.deepseek.apiclient.fileprovider"
+            android:exported="true"
+            android:grantUriPermissions="true" />
+    </application>
+
+</manifest>

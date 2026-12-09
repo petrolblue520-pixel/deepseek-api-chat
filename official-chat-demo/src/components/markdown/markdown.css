@@ -1,0 +1,617 @@
+.ds-markdown {
+  font: var(--dsw-font-markdown-base);
+  color: var(--dsw-alias-label-primary);
+  /* 长 URL / 长 token 的兜底。body 上只有 word-break:break-word，它允许「视觉换行」
+     但不参与 min-content 计算，所以原子行内盒（行内代码是 inline-flex、行内公式是
+     inline-block）依旧会被撑到自己的最小内容宽度，向右溢出消息列 —— 这就是窄屏
+     右侧出现大片空白的主要来源。anywhere 会参与 min-content 计算，宽度才收得回来。 */
+  overflow-wrap: anywhere;
+}
+
+.ds-markdown strong {
+  font-weight: 600;
+}
+
+.ds-markdown img {
+  max-width: 100%;
+}
+
+.ds-markdown {
+  h1 {
+    font: var(--dsw-font-markdown-h1);
+  }
+  h2 {
+    font: var(--dsw-font-markdown-h2);
+  }
+  h3 {
+    font: var(--dsw-font-markdown-h3);
+  }
+  h4 {
+    font: var(--dsw-font-markdown-h4);
+  }
+  h5,
+  h6 {
+    font: var(--dsw-font-markdown-base-strong);
+  }
+}
+.ds-markdown {
+  h1 strong,
+  h2 strong,
+  h3 strong,
+  h4 strong,
+  h5 strong,
+  h6 strong {
+    font-weight: inherit;
+  }
+}
+.ds-markdown {
+  h1,
+  h2,
+  h3 {
+    margin: 32px 0 16px 0;
+  }
+}
+.ds-markdown {
+  h4,
+  h5,
+  h6,
+  .ds-markdown-paragraph {
+    margin: 16px 0;
+  }
+}
+
+.ds-markdown {
+  h4 + ul,
+  h5 + ul,
+  h6 + ul,
+  h4 + ol,
+  h5 + ol,
+  h6 + ol {
+    margin-top: 8px;
+  }
+  h4:has(+ ul),
+  h5:has(+ ul),
+  h6:has(+ ul),
+  h4:has(+ ol),
+  h5:has(+ ol),
+  h6:has(+ ol) {
+    margin-bottom: 8px;
+  }
+}
+
+.ds-markdown a:not(.ds-a) {
+  color: var(--dsw-alias-brand-text);
+  transition: box-shadow var(--ds-transition-duration) var(--ds-ease-in-out);
+  position: relative;
+  text-decoration: none;
+  border-left: 3px solid rgba(255 255 255 / 0);
+  border-right: 3px solid rgba(255 255 255 / 0);
+  border-top: 2px solid rgba(255 255 255 / 0);
+  border-bottom: 2px solid rgba(255 255 255 / 0);
+  margin-left: -3px;
+  margin-right: -3px;
+  &:hover,
+  :focus {
+    outline: none;
+    text-decoration: underline var(--dsw-alias-brand-text);
+  }
+}
+
+.ds-markdown a:not(.ds-a):focus-visible {
+  box-shadow: 0 0 0 2px var(--dsw-alias-brand-text);
+}
+
+.ds-markdown li > ul,
+.ds-markdown li > ol {
+  margin-top: 4px;
+}
+
+.ds-markdown ul,
+.ds-markdown ol {
+  margin: 16px 0;
+  padding-left: 18px;
+}
+.ds-markdown li:not(:first-child) {
+  margin-top: 6px;
+}
+.ds-markdown li::marker {
+  line-height: 28px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.ds-markdown ul > .ds-markdown-task-list-item {
+  list-style: none;
+}
+.ds-markdown ul > .ds-markdown-task-list-item > .ds-markdown-task-checkbox {
+  margin-left: -18px;
+}
+.ds-markdown .ds-markdown-task-list-item > .ds-markdown-task-checkbox {
+  color: var(--dsw-alias-label-secondary);
+}
+.ds-markdown .ds-markdown-task-list-item > .ds-markdown-task-checkbox + .ds-markdown-paragraph {
+  display: inline;
+}
+
+.ds-markdown ul ol,
+.ds-markdown ol ol {
+  list-style-position: inside;
+  padding-left: 0;
+  li p {
+    display: inline;
+  }
+}
+
+.ds-markdown hr {
+  display: block;
+  border: none;
+  height: 1px;
+  margin: 32px 0;
+  background: var(--dsw-alias-border-l2);
+}
+
+.ds-markdown blockquote {
+  border-left: 2px solid var(--dsw-alias-label-caption);
+  margin: 16px 0 0;
+  padding-left: 14px;
+}
+
+.ds-markdown table {
+  border-collapse: collapse;
+  width: max-content;
+  max-width: max-content;
+}
+.ds-markdown th {
+  text-align: start;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--dsw-alias-border-l3);
+  border-top: none;
+  font: var(--dsw-font-markdown-table-head);
+  max-width: 320px;
+  max-width: min(30vw, 320px);
+  min-width: 100px;
+}
+.ds-markdown th:first-child {
+  padding-left: 0;
+}
+.ds-markdown td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+  font: var(--dsw-font-markdown-table);
+  max-width: 320px;
+  max-width: min(30vw, 320px);
+  min-width: 100px;
+}
+.ds-markdown td:first-child {
+  padding-left: 0;
+}
+.ds-markdown td:last-child {
+  padding-right: 0;
+}
+
+.ds-markdown pre {
+  margin: 16px 0;
+  font-family: var(--ds-font-family-code);
+  overflow: auto;
+}
+
+.ds-markdown code {
+  display: inline-flex;
+  align-items: center;
+  /* 行内代码是原子行内盒，宽度按内容收缩：不设上限时长 URL、长路径会顶穿消息列 */
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  align-items: center;
+  box-sizing: border-box;
+  font: var(--dsw-font-markdown-code);
+  font-family: var(--ds-font-family-code);
+  font-size: 0.875em !important;
+  background-color: var(--dsw-alias-markdown-inline-code);
+  border-radius: 6px;
+  padding: 0 5px;
+}
+.ds-markdown {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    code {
+      font: inherit;
+      font-family: var(--ds-font-family-code);
+    }
+  }
+}
+
+.ds-markdown {
+  table code {
+    font-size: 13px;
+  }
+}
+
+.ds-markdown-math.katex-display {
+  display: block;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 4px;
+}
+
+/* 公式内部禁止折行 / 禁止断字（KaTeX 的排版前提，任何视口都要成立）：
+   .katex .base 是 inline-block + white-space:nowrap + width:min-content 的**原子盒**，
+   分数 / 上下限 / 根号 / 矩阵的零件是 .vlist 里 height:0 + position:relative; top:-Xem 的行，
+   以及 position:absolute 的 svg / llap / 大括号。只要 .base 内部能断行，这些零件仍按原来的
+   偏移画在原处，折到下一行的字形就会压到它们上面 —— 就是用户说的「字叠字」（窄屏才犯，
+   因为这条规则以前只在 <768px 生效）。窄屏特别容易中：上面 .ds-markdown 的
+   overflow-wrap:anywhere 会参与 min-content 计算，公式在 350px 的窄列里几乎必然被折断，
+   所以 white-space 与 overflow-wrap 两条都要还原。超宽公式的出口不靠折行：行间公式由上面
+   .ds-markdown-math.katex-display 的 overflow-x:auto 块内横滚；行内公式若仍超宽由消息列
+   overflow-x:hidden 裁掉（列表不再左右滑，§7.2 不回退），「超宽行内公式怎么看得全」由
+   溢出那条线单独处理（§7.2 遗留风险 ②）。 */
+.ds-markdown .katex,
+.ds-markdown .katex .base {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.ds-markdown > * .ds-markdown-math {
+  margin: 16px 0;
+}
+
+.ds-markdown > * .ds-markdown-math:first-child {
+  margin-top: 0;
+}
+
+.ds-markdown > * .ds-markdown-math:last-child {
+  margin-bottom: 0;
+}
+
+.ds-markdown li > .ds-markdown-paragraph {
+  margin: 8px 0;
+}
+
+.ds-markdown li > *:first-child {
+  margin-top: 0;
+}
+
+.ds-markdown li > *:last-child:not(.md-code-block) {
+  margin-bottom: 0;
+}
+
+.ds-markdown .ds-markdown-paragraph:first-child {
+  margin-top: 0 !important;
+}
+
+.ds-markdown .ds-markdown-paragraph:last-child {
+  margin-bottom: 0 !important;
+}
+
+.ds-markdown > *:first-child {
+  margin-top: 0 !important;
+}
+
+.ds-markdown > *:last-child {
+  margin-bottom: 0 !important;
+}
+
+.ds-markdown-html {
+  font-family: var(--ds-font-family-code);
+}
+
+.ds-markdown-cite {
+  position: relative;
+  top: -5px;
+  height: 14px;
+  padding: 0 4px;
+  min-width: 14px;
+  font-variant: tabular-nums;
+  border-radius: 6px 6px 6px 0;
+  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l1);
+  box-sizing: border-box;
+  user-select: none;
+  white-space: nowrap;
+
+  background: var(--dsw-alias-markdown-placeholder);
+  font: 500 9px/14px var(--ds-font-family-code);
+  color: var(--dsw-alias-label-tertiary);
+
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+
+  margin: 0 2px;
+  cursor: pointer;
+  + .ds-markdown-cite {
+    margin-left: 0;
+  }
+}
+
+.ds-markdown-cite:hover {
+  background: var(--dsw-alias-markdown-citation);
+}
+
+.ds-markdown .md-code-block {
+  margin: 16px 0;
+}
+
+.md-code-block {
+  --dsl-code-block-banner-background-color: var(--dsw-alias-markdown-code-block-banner);
+  --dsl-code-block-border-radius: 12px;
+  --dsl-code-block-banner-font: var(--dsw-font-xs-13);
+  --dsl-code-block-content-font: var(--dsw-font-markdown-code-block);
+
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-markdown-code-block);
+  border-radius: var(--dsl-code-block-border-radius);
+}
+
+.md-code-block:not(:last-child) {
+  margin-bottom: 11px;
+}
+
+.md-code-block-banner {
+  background: var(--dsl-code-block-banner-background-color);
+  display: flex;
+  justify-content: space-between;
+  font: var(--dsl-code-block-banner-font);
+  border-top-left-radius: var(--dsl-code-block-border-radius);
+  border-top-right-radius: var(--dsl-code-block-border-radius);
+}
+
+.md-code-block > pre {
+  font: var(--dsl-code-block-content-font);
+  padding: 16px;
+  margin: 0 !important;
+  /* 长行不再用 pre-wrap + break-all 从单词中间硬折（读起来是碎的），
+     改成在代码块内部横向滚动：滚动条落在带背景色和圆角的块里，边界可见，
+     横向溢出被限制在块内，不会再撑宽消息列。 */
+  white-space: pre;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.markdown-table-wrapper {
+  /* 宽表格保留自己的横向滚动；contain 让块内滑动不再带动外层 */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.md-code-block-switch {
+  display: flex;
+  gap: 4px;
+
+  [aria-pressed='true'] {
+    background: var(--dsw-alias-markdown-code-block);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.md-mermaid-diagram {
+  padding: 16px;
+  overflow: auto;
+  text-align: center;
+
+  > svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+}
+
+.md-mermaid-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 16px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   公式溢出出口（新增段：只往后面加规则，上面 §26 那三条 .katex / .base 不变式一字未改）
+   口径：**溢出只给横向出口，绝不靠折行解决**。所以这一段里没有任何规则给 .base 或
+   .katex 写 white-space:normal / width:auto / overflow-wrap / word-break（离线断言钉着），
+   唯一往 .katex 上加的属性是 text-align 与 nowrap，都是「更不许折」的方向。
+
+   DOM（见 MathFormula.tsx 的 useMathShell）：
+     外壳 .ds-math-inline / .ds-math-figure
+       └ 滚动容器 .ds-math-viewport（行间就是原来那个 .katex-display）
+            ├ .katex（KaTeX 原样产物）
+            └ .ds-math-track（常驻可视滑条，sticky 在滚动容器里 → 内容滚它不滚）
+       ├ .ds-math-fade（右侧渐隐：还有内容没读到才亮）
+       └ .ds-math-source（LaTeX 原文：屏幕隐藏，打印顶替会被切一半的公式）
+
+   「不溢出时不许多一条杠 / 不许有空隙」靠的是状态开关：判定没翻转时，外壳与视口都是
+   display:inline、滑条与遮罩根本不渲进 DOM、原文 display:none —— 与改动前逐像素一致。
+   ========================================================================== */
+
+/* 默认形态：什么都不做（行内是 inline，行间外壳是 block 只为承接原来的上下 margin） */
+.ds-markdown .ds-math-inline {
+  display: inline;
+}
+.ds-markdown .ds-math-figure {
+  display: block;
+}
+/* 只给「行内外壳的直接子级」写 inline：裸的 .ds-math-viewport（行间那个其实就是 .katex-display）
+   不在这条规则里，免得把 katex 自己的 display:block 压掉 */
+.ds-markdown .ds-math-inline > .ds-math-viewport {
+  display: inline;
+}
+.ds-markdown .ds-math-figure > .ds-math-viewport {
+  display: block;
+}
+.ds-markdown .ds-math-source {
+  display: none;
+}
+
+/* 包一层外壳之后，原来直接命中 .ds-markdown-math 的上下 margin 改由外壳承担：
+   外壳留 16px、内部清零，:first-child / :last-child 的归零规则照旧作用在外壳上，
+   这样「同一条不溢出消息的 .ds-markdown 高度」与包层之前完全相同（0 位移）。 */
+.ds-markdown > .ds-math-figure {
+  margin: 16px 0;
+}
+.ds-markdown > .ds-math-figure > .ds-markdown-math {
+  margin: 0;
+}
+
+/* 溢出渐隐的颜色跟着主题背景走（深浅色都只读现有变量，不硬编码颜色） */
+.ds-markdown .ds-math-inline[data-ds-math-overflow='1'],
+.ds-markdown .ds-math-figure[data-ds-math-overflow='1'] {
+  --ds-math-fade-color: var(--dsw-alias-bg-base);
+}
+
+/* 行内公式溢出：提升到 block —— 它本来就比整行还宽、必然独占一行，所以这一步几乎不改版式，
+   换来的是一台真正的横向出口（以前被消息列 overflow-x:hidden 直接裁掉，§26.3 第 1 条）。
+   滑条与遮罩都不许折行：white-space:nowrap 是「更不许折」的方向，.base 的属性一个都没动。 */
+.ds-markdown .ds-math-inline[data-ds-math-overflow='1'] {
+  display: block;
+  position: relative;
+  max-width: 100%;
+}
+.ds-markdown .ds-math-inline[data-ds-math-overflow='1'] > .ds-math-viewport {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 3px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+/* 行间公式溢出：横滚的一直是 .katex-display 自己（§7.2 那条没动），这里只做两件事：
+   1) 藏掉手机上平时看不见的覆盖式滚动条，改用下面那条常驻滑条；
+   2) 把居中改成左对齐 —— 居中时超宽内容向左右两侧同时溢出，而 scrollLeft 最小是 0，
+      左半边其实**永远滚不回来**；左对齐之后起点可达，末字也能拖进视口。 */
+.ds-markdown .ds-math-figure[data-ds-math-overflow='1'] {
+  position: relative;
+}
+.ds-markdown .ds-math-figure[data-ds-math-overflow='1'] > .ds-math-viewport {
+  scrollbar-width: none;
+}
+.ds-markdown .ds-math-figure[data-ds-math-overflow='1'] > .ds-math-viewport > .katex {
+  text-align: start;
+}
+
+/* 原生滚动条一律藏掉（老 WebView 不认 scrollbar-width，靠这条兜底） */
+.ds-markdown .ds-math-viewport::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* 常驻可视滑条：4px 槽 + 8px 把手（触屏上整条 14px 高都可点，不是手机上平时看不见的那种覆盖细条）。
+   sticky left:0 让它钉在滚动视口里 —— 内容滚到哪儿它都在原位；同时它是滚动容器的子孙，
+   §19.4 的 inHorizontalScroller 因此认得出「这里正在横滚」，手指拖它不会误拉抽屉。 */
+.ds-markdown .ds-math-track {
+  position: sticky;
+  left: 0;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 14px;
+  margin: 6px 0 0;
+  cursor: ew-resize;
+  user-select: none;
+}
+.ds-markdown .ds-math-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--dsw-alias-label-dimmed);
+}
+.ds-markdown .ds-math-thumb {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: 8px;
+  min-width: 28px;
+  border-radius: 999px;
+  background: var(--dsw-alias-label-secondary);
+  box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2);
+}
+
+/* 右侧渐隐遮罩：只在「右边还有没读到的内容」时亮（data-ds-math-more 由 scroll 事件维护） */
+.ds-markdown .ds-math-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 20px;
+  width: 26px;
+  pointer-events: none;
+  opacity: 0;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  transition: opacity var(--ds-transition-duration) var(--ds-ease-in-out);
+  background: linear-gradient(to right, rgb(0 0 0 / 0) 0%, var(--ds-math-fade-color) 78%);
+}
+.ds-markdown .ds-math-figure > .ds-math-fade {
+  bottom: 24px;
+}
+.ds-markdown [data-ds-math-more='1'] > .ds-math-fade {
+  opacity: 1;
+}
+
+/* 键盘出口：溢出时公式区可聚焦（tabIndex=0），焦点环只给键盘（点它不该出现描边） */
+.ds-markdown .ds-math-viewport:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-text);
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+.ds-markdown .ds-math-viewport:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-markdown .ds-math-fade {
+    transition: none;
+  }
+}
+
+/* 打印：没有横向滚动也没有滑条可拖，所以**溢出过的公式整条改用 LaTeX 原文**（会自动折行，
+   永远不会只打出半截）；没溢出过的公式照常打 KaTeX 渲染结果。滑条与渐隐一律不印。
+   注：这一段与上面那段 @media 里都不写公式内部排版选择器——离线断言用
+   「任何 @media 之后都不许再按视口宽度改公式内部排版」守着 §26 的根因。 */
+@media print {
+  .ds-markdown .ds-math-track,
+  .ds-markdown .ds-math-fade {
+    display: none;
+  }
+  /* 选择器写成与上面溢出态规则同级（.ds-math-inline / .ds-math-figure 各点名一次）：
+     媒体查询不参与特异性计算，偷懒写通用式会被屏幕规则压住，打印就漏出半截公式 */
+  .ds-markdown .ds-math-inline[data-ds-math-overflow='1'] > .ds-math-viewport,
+  .ds-markdown .ds-math-figure[data-ds-math-overflow='1'] > .ds-math-viewport {
+    display: none;
+  }
+  .ds-markdown .ds-math-inline[data-ds-math-overflow='1'] {
+    display: inline;
+  }
+  .ds-markdown .ds-math-inline[data-ds-math-overflow='1'] > .ds-math-source {
+    display: inline;
+    font-family: var(--ds-font-family-code);
+    font-size: 0.85em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .ds-markdown .ds-math-figure[data-ds-math-overflow='1'] > .ds-math-source {
+    display: block;
+    text-align: center;
+    font-family: var(--ds-font-family-code);
+    font-size: 0.85em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,0 +1,80 @@
+.container {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  /* 列表只负责纵向滚动：宽内容（代码块、宽表格、展示公式）各自有块内横向滚动，
+     整张消息列表不再产生横向溢出，窄屏也就滑不出右侧那片空白 */
+  overflow-x: hidden;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-color: var(--scroll-color) transparent;
+  /* 关掉 Chromium 的滚动锚定：它会在我们写完 scrollTop 之后自己再补一次偏移，
+     正是「用户往上滑、文字却被往下拽」的来源之一。所有滚动都由 scrollController 显式写入，
+     不需要浏览器兜底，留着只会和钉顶/接管判定打架 */
+  overflow-anchor: none;
+}
+
+.scroll {
+  display: contents;
+}
+
+@media not all and (min-width: 768px) {
+  .container {
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
+
+  .scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    /* 只声明 overflow-y 时，overflow-x 的计算值会被强制成 auto：
+       内容一旦超出视口宽度，整块回答就能被左右滑动，这里显式关闭 */
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    scrollbar-color: var(--scroll-color) transparent;
+    /* 移动端真正的滚动层是 .scroll：同样关掉滚动锚定，触摸滚动期间才没人抢着改 scrollTop */
+    overflow-anchor: none;
+  }
+}
+
+.column {
+  width: calc(var(--message-list-max-width) - 2 * var(--message-list-padding-horizontal));
+  max-width: calc(100% - 40px);
+  margin: 0 auto;
+  padding-bottom: 24px;
+}
+
+/* 超长会话只渲染末尾一屏，更早的内容用这个入口往前翻 */
+.loadEarlierRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 0 4px;
+}
+
+.loadEarlier {
+  padding: 6px 14px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.loadEarlier:hover {
+  background: var(--dsw-alias-button-ghost-active-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.loadEarlierHint {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}

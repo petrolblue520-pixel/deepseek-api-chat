@@ -1,0 +1,22 @@
+declare const styles: {
+  readonly "root": string;
+  readonly "topBar": string;
+  readonly "close": string;
+  readonly "tool": string;
+  readonly "busy": string;
+  readonly "confirm": string;
+  readonly "spacer": string;
+  readonly "stage": string;
+  readonly "photo": string;
+  readonly "image": string;
+  readonly "surface": string;
+  readonly "frame": string;
+  readonly "gridLine": string;
+  readonly "gridV": string;
+  readonly "gridH": string;
+  readonly "handle": string;
+  readonly "bottomBar": string;
+  readonly "hint": string;
+  readonly "loading": string;
+};
+export = styles;

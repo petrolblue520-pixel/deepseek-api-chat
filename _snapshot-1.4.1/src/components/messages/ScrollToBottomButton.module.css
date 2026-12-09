@@ -1,0 +1,75 @@
+/*
+ * 「回到最下方」按钮：绝对定位在输入区（SessionView 的 .inputContainer，sticky/relative）上沿之外，
+ * 贴右侧、在输入框外面。bottom: 100% 落在输入区顶边，移动端安全区是它的 padding-bottom，
+ * 在顶边下方，所以按钮不会被输入框或安全区吃掉。
+ */
+.button {
+  position: absolute;
+  z-index: 20;
+  right: 2px;
+  bottom: calc(100% + 6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 视觉圆 36px，点击热区补足到 44×44 */
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* 只有透明度淡入淡出，点击后的滚动本身是瞬时的 */
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition:
+    opacity var(--ds-transition-duration) var(--ds-ease-in-out),
+    transform var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+
+.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background-color: var(--dsw-alias-button-elevated-fill);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.06),
+    0 2px 4px rgba(0, 0, 0, 0.04);
+  transition: background-color var(--ds-transition-duration) var(--ds-ease-in-out);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  [data-ds-dark-theme] & {
+    box-shadow: none;
+  }
+}
+
+.button:hover .circle {
+  background-color: var(--dsw-alias-interactive-bg-hover);
+}
+
+.button:active .circle {
+  background-color: var(--dsw-alias-interactive-bg-active);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

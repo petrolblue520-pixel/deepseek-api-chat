@@ -1,0 +1,100 @@
+/* 第二层：拍照 / 相册 / 文件三个方块。
+   展开只过渡一层高度（grid-template-rows: 0fr → 1fr），内容只做 transform + opacity，
+   不用 height: auto 过渡，避免 WebView 跳帧；动画可中途反向，连点不抖。 */
+.panel {
+  --panel-duration: 240ms;
+  --panel-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  display: grid;
+  flex-shrink: 0;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--panel-duration) var(--panel-ease);
+}
+
+.open {
+  grid-template-rows: 1fr;
+}
+
+/* 收起状态下裁掉高度并移出可聚焦范围，避免读到看不见的方块 */
+.inner {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear var(--panel-duration);
+}
+
+.open .inner {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.tiles {
+  display: flex;
+  gap: 8px;
+  margin: 4px 12px 0;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+}
+
+.tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 72px;
+  padding: 0;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 16px;
+  background-color: var(--dsw-specific-selector);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  transform: translateY(8px);
+  transition-property: opacity, transform, background-color;
+  transition-duration: var(--panel-duration), var(--panel-duration), 0.15s;
+  transition-timing-function: var(--panel-ease), var(--panel-ease), ease;
+  transition-delay: 0s;
+
+  &:active:not(:disabled) {
+    background-color: var(--dsw-alias-interactive-bg-active);
+  }
+}
+
+.open .tile {
+  opacity: 1;
+  transform: none;
+}
+
+/* 轻微 stagger：只在展开时给延迟，收起时全部立即跟随高度一起走 */
+.open .tile:nth-child(2) {
+  transition-delay: 35ms, 35ms, 0s;
+}
+
+.open .tile:nth-child(3) {
+  transition-delay: 70ms, 70ms, 0s;
+}
+
+.tile:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition-duration: 1ms;
+  }
+
+  .tile {
+    transform: none;
+    transition-duration: 1ms;
+    transition-delay: 0s;
+  }
+}

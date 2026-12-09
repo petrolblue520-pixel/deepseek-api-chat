@@ -1,0 +1,30 @@
+.header {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  /* 顶栏贴到状态栏下沿：高度与内边距同步叠加安全区，内容高度保持 44px 不变 */
+  height: calc(60px + env(safe-area-inset-top));
+  padding: calc(12px + env(safe-area-inset-top)) 10px 4px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: var(--dsw-font-s-strong-14);
+  color: var(--dsw-alias-label-primary);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  /* 新对话页没有标题，靠这个把芯片顶到右侧 */
+  margin-left: auto;
+  min-width: 0;
+}

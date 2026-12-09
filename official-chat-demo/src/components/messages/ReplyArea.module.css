@@ -1,0 +1,344 @@
+.area {
+  margin-bottom: 10px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  margin-bottom: 2px;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s;
+  /* 思考标题钉在滚动层上沿：思考内容很长时「正在思考」不会被顶出屏幕，用户随时能点折叠；
+     等整块 .area 自己滚过顶部，它跟着走 —— sticky 天然就是这个语义，不需要任何 JS 监听滚动。
+     top 用 0 是查证过的：会话标题栏 SessionView.module.css 的 .header 在滚动层**之外**
+     （.view 是 flex 列，.header 与消息列表是兄弟），移动端 App.module.css 的 .frame 那个
+     fixed 也在整个视图外壳上，滚动层内部没有任何吸顶件挡在这里，所以不需要补偏移。
+     滚动层桌面是 MessageList 的 .container、移动端断点里换成 .scroll，两档都是「最近的滚动祖先」，
+     sticky 自动跟着换，写一处就够（.scroll 在桌面档是 display: contents，不产生盒子，不影响判定）。
+     z-index 只要在本行的层叠上下文（.message 因 contain: layout 已经成层叠上下文）里压过
+     下面的步骤列表就够，不用也不许去动 .message 的 contain。 */
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  /* 钉住时下面滚过去的正文不能透上来：这个 token 浅色是 bluish-00、深色是 bluish-950，
+     与整页底色同源（theme.css:119 / :170），深浅色主题都不用另写一条。
+     背景打在这层、不打在 .titleText 上 —— 流光动画 .shimmer 的 background-clip: text
+     在子元素上，两者互不干扰。 */
+  background-color: var(--dsw-alias-bg-base);
+  /* 一条发丝下分隔线，让钉住的标题与正文分界清楚：用设计系统自己的发丝线 l2
+     （rgba(0,0,0,.04) / 深色 rgba(255,255,255,.06)），不加新 token，也不拿文字色 label-dimmed 凑——那支满 alpha 用在 1px 上会像一根硬灰线 */
+  box-shadow: 0 1px 0 var(--dsw-alias-border-l2);
+
+  &:hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.titleIcon {
+  display: flex;
+  margin-right: 6px;
+  color: var(--dsw-alias-brand-primary);
+}
+
+.stoppedIcon {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.titleText {
+  margin-right: 6px;
+  font: var(--dsw-font-markdown-base);
+}
+
+.shimmer {
+  color: transparent;
+  background: linear-gradient(
+      90deg,
+      var(--dsw-alias-label-secondary) 0%,
+      var(--dsw-alias-label-secondary) 40%,
+      var(--dsw-alias-label-caption) 50%,
+      var(--dsw-alias-label-secondary) 60%,
+      var(--dsw-alias-label-secondary) 100%
+    )
+    0 0 / 300% 100%;
+  background-clip: text;
+  animation: shimmer 2s ease-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.withLine,
+.content {
+  &::after {
+    content: '';
+    position: absolute;
+    left: 7.5px;
+    top: 31px;
+    width: 1px;
+    height: calc(100% - 24px);
+    background-color: var(--dsw-alias-label-dimmed);
+  }
+}
+
+.content {
+  position: relative;
+  padding: 5px 0 5px 22px;
+  /* 思考块外层不允许再产生横向溢出：用户反馈的「展开思考后能向左滑出大片空白」就在这一层。
+     这里用 clip 而不是 hidden —— hidden 会把 overflow-y 的计算值从 visible 改成 auto，
+     思考块自己就变成了滚动容器；clip 可以和 overflow-y: visible 共存，只裁横向。
+     不认 clip 的老 WebView 会忽略这条，由 MessageList 的 .container/.scroll 那份
+     overflow-x: hidden 兜住，滑不动的结论不变。
+     块内确实需要横向滚动的内容（代码块、宽表格、展示公式）各自带滚动条，不受这里影响。 */
+  overflow-x: clip;
+  overflow-y: visible;
+
+  &.lastItem {
+    padding-bottom: 0;
+
+    &::after {
+      height: calc(100% - 32px);
+    }
+  }
+}
+
+.dot {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.dotInner {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dsw-alias-brand-primary);
+  animation: pulse 1.5s linear infinite;
+
+  &.inactive {
+    animation: none;
+    background-color: var(--dsw-alias-label-tertiary);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    animation-timing-function: ease-out;
+  }
+  40% {
+    transform: scale(1.3);
+    animation-timing-function: linear;
+  }
+  60% {
+    transform: scale(1.3);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.rowIcon {
+  display: flex;
+  flex-shrink: 0;
+  margin-right: 6px;
+  padding: 1px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: 34px;
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-markdown-small);
+
+  &.clickable {
+    width: fit-content;
+    cursor: pointer;
+  }
+
+  &.clickable::before,
+  &.active::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: -10px;
+    width: calc(100% + 20px);
+    height: calc(100% - 6px);
+    border-radius: 100px;
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      background-color 0.2s;
+  }
+
+  &.clickable::before {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+  }
+
+  &.clickable:hover::before {
+    opacity: 1;
+  }
+
+  &.active::before {
+    background-color: var(--dsw-alias-interactive-bg-active);
+    opacity: 1;
+  }
+
+  &.clickable:hover,
+  &.active {
+    --search-row-site-logo-color: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.prefix,
+.summary {
+  flex-shrink: 0;
+  font-variant: tabular-nums;
+}
+
+.query {
+  margin-left: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.tool {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  padding: 5px 0;
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-markdown-small);
+}
+
+.toolIcon {
+  margin-top: 4px;
+}
+
+.toolBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 6px;
+  width: calc(100% - 30px);
+  overflow: hidden;
+}
+
+.intro {
+  display: inline-block;
+  margin-right: 6px;
+  font-variant: tabular-nums;
+}
+
+.page {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
+.pageText {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--dsw-font-xs-13);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--dsw-alias-label-caption);
+  text-underline-offset: 4px;
+  transition: color 0.2s;
+}
+
+.pageIcon {
+  position: relative;
+  bottom: 1px;
+  display: flex;
+}
+
+.pageDone .pageText {
+  color: var(--dsw-alias-label-secondary);
+
+  &:hover {
+    color: var(--dsw-alias-label-primary);
+    text-decoration-color: var(--dsw-alias-label-tertiary);
+  }
+}
+
+.pageFailed {
+  .pageText,
+  .pageIcon {
+    cursor: not-allowed;
+    color: var(--dsw-alias-label-caption);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 540px;
+  height: 20px;
+  margin-right: 4px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font: var(--dsw-font-xs-13);
+  line-height: 20px;
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-markdown-tag);
+  cursor: pointer;
+}
+
+.chipFailed {
+  color: var(--dsw-alias-label-caption);
+  cursor: not-allowed;
+}
+
+.chipIcon {
+  display: flex;
+  margin-right: 2px;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.chipText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

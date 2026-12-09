@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      name="description"
+      content="自建 API 的 DeepSeek 手机客户端，支持多服务商与自定义模型"
+    />
+    <!-- 深色模式下让浏览器先按系统配色渲染画布，避免启动瞬间闪白 -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- 回复里的数字不要被 iOS 识别成电话链接，避免误触拨号 -->
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="DeepSeek API" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>DeepSeek API 版</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // 首屏上色：在打包脚本执行前就把主题偏好落到 body 上（键名与服务商/设置里的约定一致）。
+      // 不做这件事的话，深色模式启动时会先闪一下白底，装到主屏后尤其明显。
+      try {
+        var preference = localStorage.getItem('chat-demo:theme-preference')
+        var dark =
+          preference === 'dark' ||
+          (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        var body = document.body
+        body.classList.add(dark ? 'dark' : 'light')
+        if (dark) {
+          body.setAttribute('data-ds-dark-theme', 'dark')
+        }
+        var root = document.documentElement
+        root.style.colorScheme = dark ? 'dark' : 'light'
+        root.style.backgroundColor = getComputedStyle(body).backgroundColor
+      } catch (error) {
+        // 存储不可用时留给 src/app/theme.ts 处理
+      }
+    </script>
+  </body>
+</html>

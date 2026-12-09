@@ -1,0 +1,32 @@
+# Local dependencies and credentials
+node_modules/
+.pnpm-store/
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.idsig
+
+# Rebuildable output
+/official-chat-demo/dist-single/
+/official-chat-demo/_test-out*.txt
+/android/build/*
+!/android/build/*.apk
+/android/build-static-check/*
+!/android/build-static-check/*.apk
+
+# Browser test output and local sample documents
+/_shots/*
+!/_shots/*.mjs
+!/_shots/*.js
+!/_shots/*.ps1
+!/_shots/*.py
+!/_shots/*.md
+!/_shots/fixtures/
+!/_shots/viewer-fixtures/
+!/_shots/gesture-dist/
+!/_shots/import-fixture.zip
+!/_shots/_tmp-samples/
+/_shots/_tmp-samples/*
+!/_shots/_tmp-samples/make-*.py

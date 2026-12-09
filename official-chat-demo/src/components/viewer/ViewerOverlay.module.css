@@ -1,0 +1,332 @@
+/*
+ * 内置查看器：整屏遮罩 + 顶部信息栏 + 内容区。
+ * 遮罩**恒为深色**（看图片 / 文档时不希望被浅色背景干扰），所以这里的颜色不跟随深浅色主题，
+ * 只用固定值；主题变量只用在极少数与页面衔接的地方。
+ */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: rgba(8, 8, 10, 0.96);
+  color: #fff;
+  overscroll-behavior: contain;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 6px 8px;
+  padding-top: calc(6px + env(safe-area-inset-top));
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+}
+
+.barMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:disabled {
+    opacity: 0.32;
+    cursor: default;
+  }
+
+  &:not(:disabled):hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+.pane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* 长图整张可见（contain 不裁切），放大后靠拖动看局部 */
+.image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+  cursor: grab;
+}
+
+.imagePanning {
+  cursor: grabbing;
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 56px;
+  margin-top: -28px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+}
+
+.navPrev {
+  left: 10px;
+
+  svg {
+    transform: rotate(180deg);
+  }
+}
+
+/* 顶栏的「上一张」复用右向箭头 */
+.tool[data-viewer='prev'] svg {
+  transform: rotate(180deg);
+}
+
+.navNext {
+  right: 10px;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11.5px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.text {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 14px 14px calc(20px + env(safe-area-inset-bottom));
+  overflow: auto;
+  background-color: #151517;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--ds-font-family-code);
+  font-size: 12.5px;
+  line-height: 19px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  tab-size: 2;
+  touch-action: auto;
+}
+
+.textNote {
+  display: block;
+  margin-bottom: 10px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+
+/* 内核自带 PDF 阅读器时：整块交给 <iframe>，翻页 / 缩放用它自己的 UI */
+.frame {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background-color: #fff;
+  touch-action: auto;
+}
+
+.fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 20px 20px calc(28px + env(safe-area-inset-bottom));
+  overflow: auto;
+  text-align: center;
+  touch-action: auto;
+}
+
+.fallbackIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+.fallbackName {
+  max-width: 520px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.fallbackMeta {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.fallbackReason {
+  max-width: 520px;
+  font-size: 13px;
+  line-height: 21px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.fallbackActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.fallbackButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:not(:disabled):hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.fallbackPrimary {
+  border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-brand-primary);
+}
+
+.fallbackNote {
+  max-width: 520px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 17px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: viewerSpin 0.8s linear infinite;
+}
+
+@keyframes viewerSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

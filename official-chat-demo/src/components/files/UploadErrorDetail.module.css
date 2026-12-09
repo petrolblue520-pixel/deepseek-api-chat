@@ -1,0 +1,49 @@
+/* 上传失败的「查看错误详情」：文字按钮 + 展开后的原文行（手机上唯一的入口，不依赖 hover） */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 100%;
+  margin-top: 4px;
+}
+
+/* 触屏命中区做到 22px 高，宽度不够时省略，绝不压到右上角的删除按钮 */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 22px;
+  max-width: 100%;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--dsw-alias-state-error-primary);
+  cursor: pointer;
+}
+
+/* 原文行：纯文本渲染（换行保留、长串折断），限高可滚，可长按选中复制 */
+.detail {
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 96px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background-color: var(--dsw-alias-bg-skeleton);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}

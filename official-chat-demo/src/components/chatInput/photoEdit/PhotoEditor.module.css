@@ -1,0 +1,350 @@
+/*
+ * 拍照后的裁剪层：整屏深色遮罩 + 顶部工具行（还原 / 旋转）+ 中间裁剪舞台 + 底部大确认。
+ * 与内置查看器同一口径：**恒为深色**，不跟深浅色主题走（看照片时不希望被浅色底干扰）。
+ * 只保证「能点、能拖、不跟手滚」，所有尺寸都不依赖 JS 计算，裁剪框那个盒子才由 JS 写。
+ */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: rgba(8, 8, 10, 0.97);
+  color: #fff;
+  overscroll-behavior: contain;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  box-sizing: content-box;
+  padding: 6px 8px;
+  padding-top: calc(6px + env(safe-area-inset-top));
+  /* 顶栏必须显式压住裁剪框那层 100vmax 压暗阴影：非定位元素的行内内容画在
+     「定位后代」之前，光靠 .stage 的 isolation 挪不动绘制顺序，不给 z-index 就是
+     × / 还原 / 旋转 全被 0.56 的黑蒙住（实测按钮底 (37,59,112) 而非 (86,134,254)）。 */
+  position: relative;
+  z-index: 1;
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-width: 52px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 「还原」在没得还原时只是变淡，不移除位置：顶栏不跟着抖 */
+.tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.busy .tool,
+.busy .confirm {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.spacer {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 舞台：裁剪用的盒子在这个框里居中，尺寸由 fitDisplay 量出来 */
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 16px;
+  /* 舞台自成层叠上下文：裁剪框外那层 100vmax 压暗只能画在这里面，
+     不许漫出去糊到顶栏 / 底栏（照片外的压暗本身原样保留）。 */
+  isolation: isolate;
+}
+
+/* 裁剪坐标系的载体：宽高 = 显示盒子（CSS 像素），裁剪框就活在这套坐标里。
+   与 .image 同心叠放（同一个 left/top 50% + translate），图片转 90° 后外框正好和它重合。 */
+.photo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.image {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  max-width: none;
+  /* 先平移把图片中心对到盒子中心，再绕自身中心转：90° 的整数倍时外框正好和盒子重合 */
+  transform: translate(-50%, -50%);
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* 手势面：铺满整个显示盒子；touch-action 是这里唯一不能省的属性，
+   没有它手机上拖框会同时把页面滚走（WebView 上表现为「一拖就跑页」） */
+.surface {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.frame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  /* 框外压暗：一层极大 spread 的阴影，比铺四个遮罩层少四个 DOM。
+     半径与颜色都被守卫钉住（_shots/photo-edit-e2e.mjs）：压暗要满铺，
+     工具栏发暗要靠层级修（.stage 的 isolation + 顶栏/底栏 z-index），
+     拿「缩小半径 / 调淡阴影」当修法是禁止的。 */
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.56);
+  cursor: move;
+}
+
+.gridLine {
+  position: absolute;
+  background-color: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+}
+
+.gridV {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.gridH {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+/* 8 个把手：26×26 的触控区（比视觉上大得多，手指按得中），白线用伪元素画 */
+.handle {
+  position: absolute;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.handle::before,
+.handle::after {
+  content: '';
+  position: absolute;
+  background-color: #fff;
+  border-radius: 1px;
+}
+
+[data-handle='nw'] {
+  left: -13px;
+  top: -13px;
+  cursor: nwse-resize;
+}
+
+[data-handle='ne'] {
+  right: -13px;
+  top: -13px;
+  cursor: nesw-resize;
+}
+
+[data-handle='sw'] {
+  left: -13px;
+  bottom: -13px;
+  cursor: nesw-resize;
+}
+
+[data-handle='se'] {
+  right: -13px;
+  bottom: -13px;
+  cursor: nwse-resize;
+}
+
+[data-handle='nw']::before,
+[data-handle='ne']::before,
+[data-handle='sw']::before,
+[data-handle='se']::before {
+  width: 18px;
+  height: 3px;
+}
+
+[data-handle='nw']::after,
+[data-handle='ne']::after,
+[data-handle='sw']::after,
+[data-handle='se']::after {
+  width: 3px;
+  height: 18px;
+}
+
+[data-handle='nw']::before,
+[data-handle='nw']::after {
+  left: 8px;
+  top: 8px;
+}
+
+[data-handle='ne']::before,
+[data-handle='ne']::after {
+  right: 8px;
+  top: 8px;
+}
+
+[data-handle='sw']::before,
+[data-handle='sw']::after {
+  left: 8px;
+  bottom: 8px;
+}
+
+[data-handle='se']::before,
+[data-handle='se']::after {
+  right: 8px;
+  bottom: 8px;
+}
+
+[data-handle='n'] {
+  left: 50%;
+  top: -13px;
+  margin-left: -13px;
+  cursor: ns-resize;
+}
+
+[data-handle='s'] {
+  left: 50%;
+  bottom: -13px;
+  margin-left: -13px;
+  cursor: ns-resize;
+}
+
+[data-handle='w'] {
+  top: 50%;
+  left: -13px;
+  margin-top: -13px;
+  cursor: ew-resize;
+}
+
+[data-handle='e'] {
+  top: 50%;
+  right: -13px;
+  margin-top: -13px;
+  cursor: ew-resize;
+}
+
+[data-handle='n']::before,
+[data-handle='s']::before {
+  left: 4px;
+  top: 11px;
+  width: 18px;
+  height: 3px;
+}
+
+[data-handle='w']::before,
+[data-handle='e']::before {
+  left: 11px;
+  top: 4px;
+  width: 3px;
+  height: 18px;
+}
+
+.bottomBar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  box-sizing: content-box;
+  padding: 8px 20px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  /* 同 .topBar：「确定」是品牌色实心按钮，被压暗蒙住就直接掉到 (37,59,112)，
+     对比度不达标；必须留在压暗之上。 */
+  position: relative;
+  z-index: 1;
+}
+
+.hint {
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+}
+
+.confirm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 420px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background-color: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-label-primary-foreground);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 解码中 / 舞台还没量到：留一块空白，不闪「0×0 的框」 */
+.loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm {
+    transition: none;
+  }
+}
