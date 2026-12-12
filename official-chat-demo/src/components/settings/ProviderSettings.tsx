@@ -452,7 +452,7 @@ const ApiKeyCell = ({
   )
 }
 
-const Capability = ({
+export const Capability = ({
   label,
   checked,
   hint,

@@ -76,14 +76,15 @@ export const MermaidDiagram = memo(function MermaidDiagram({
     }
   }, [dark, loading, finalCode])
 
+  if (!loading && result.failedCode === code) {
+    return <div className="visual-error">{t('mermaidRenderFail')}<pre>{code}</pre></div>
+  }
   if (!code.trim() || !result.svg) {
     return (
       <div className="md-mermaid-status" role="status">
         {!loading && !code.trim()
           ? t('mermaidEmpty')
-          : !loading && result.failedCode === code
-            ? t('mermaidRenderFail')
-            : t('mermaidLoading')}
+          : t('mermaidLoading')}
       </div>
     )
   }

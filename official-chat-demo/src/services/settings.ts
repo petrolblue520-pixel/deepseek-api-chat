@@ -11,6 +11,7 @@ export type ThemePreference = 'light' | 'dark' | 'system'
  * API Key、模型、深度思考与联网搜索开关都归属到各个服务商，见 services/providers.ts。
  */
 type Settings = {
+  visualReplies: boolean
   locale: Locale
   themePreference: ThemePreference
   location: UserLocation | null
@@ -18,6 +19,7 @@ type Settings = {
 }
 
 const KEYS = {
+  visualReplies: 'chat-demo:visual-replies',
   locale: 'chat-demo:locale',
   location: 'chat-demo:location',
   themePreference: 'chat-demo:theme-preference',
@@ -79,6 +81,7 @@ const initialThemePreference = (): ThemePreference => {
 }
 
 export const useSettings = create<Settings>(() => ({
+  visualReplies: read(KEYS.visualReplies) !== 'false',
   locale: initialLocale(),
   location: initialLocation(),
   themePreference: initialThemePreference(),
@@ -88,6 +91,11 @@ export const useSettings = create<Settings>(() => ({
 export const setLocale = (locale: Locale) => {
   write(KEYS.locale, locale)
   useSettings.setState({ locale })
+}
+
+export const setVisualReplies = (visualReplies: boolean) => {
+  write(KEYS.visualReplies, String(visualReplies))
+  useSettings.setState({ visualReplies })
 }
 
 export const setLocation = (value: UserLocation | null) => {

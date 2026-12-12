@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { Intro, needsIntro } from './Intro.js'
 import { useTranslate } from '../i18n/index.js'
 import { useSettings } from '../services/settings.js'
 import { useDrawerLayout, useIsMobile, useMobileViewport, usePreventPageScroll } from './viewport.js'
@@ -27,6 +28,7 @@ import { MobileSider, Sider } from '../components/sider/Sider.js'
 import styles from './App.module.css'
 
 export const App = () => {
+  const [intro, setIntro] = useState(needsIntro)
   const t = useTranslate()
   /**
    * 两个读数各管一摊（第 23 节的口径，别混）：
@@ -75,9 +77,13 @@ export const App = () => {
 
   useEffect(() => {
     void initChat()
-    // 首次打开先在设置里输入 API Key
-    ensureApiKey()
   }, [])
+
+  useEffect(() => {
+    if (!intro) {
+      ensureApiKey()
+    }
+  }, [intro])
 
   return (
     <>
@@ -138,6 +144,7 @@ export const App = () => {
         </main>
         <SearchPanel />
       </div>
+      {intro && <Intro onDone={setIntro} />}
       <SettingsDialog />
       <Toast />
       {/* 内置查看器：图片 / PDF / 文本 / 降级面板，全应用一个挂载点 */}

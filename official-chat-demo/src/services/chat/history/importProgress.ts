@@ -4,7 +4,7 @@
  */
 
 /** 导入阶段：extract = 解压并把会话 / 图片写入暂存；commit = 用暂存替换本地数据（耗时不定的收尾） */
-export type HistoryImportPhase = 'extract' | 'commit'
+export type HistoryImportPhase = 'prepare' | 'extract' | 'commit'
 
 export type HistoryImportProgress = {
   /** extract 阶段为 0..100 的整数（100 只在整包读完时给出）；commit 阶段固定 100，仅作占位 */

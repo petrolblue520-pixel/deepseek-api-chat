@@ -1,0 +1,243 @@
+.ds-intro {
+  --blue: var(--dsw-alias-brand-primary);
+  --ink: var(--dsw-alias-label-primary);
+  --sub: var(--dsw-alias-label-secondary);
+  --soft: rgba(82, 125, 244, 0.12);
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: auto;
+  display: flex;
+  padding: 62px 14px 18px;
+  font: 15px/1.45 var(--dsw-font-family);
+  color: var(--ink);
+  overscroll-behavior: contain;
+  isolation: isolate;
+}
+.ds-intro,
+.ds-intro * {
+  box-sizing: border-box;
+}
+.ds-intro:before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 35%, transparent, #527df410), var(--dsw-alias-bg-base);
+  z-index: -1;
+}
+.ds-intro.leaving:before,
+.ds-intro.leaving .intro-head {
+  opacity: 0;
+  transition: opacity 0.72s;
+}
+.intro-head,
+.intro-top,
+.intro-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.intro-head {
+  position: fixed;
+  inset: 0 0 auto;
+  padding: 8px 20px;
+  z-index: 1;
+}
+.intro-head button {
+  height: 42px;
+  border: 0;
+  background: none;
+  color: var(--sub);
+  font-size: 14px;
+  padding: 0 8px;
+}
+.ds-intro article {
+  margin: auto;
+  width: min(100%, 660px);
+  background: var(--dsw-alias-bg-layer-2);
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 24px;
+  box-shadow: 0 24px 90px #304b9320;
+  padding: 24px 28px 16px;
+  animation: intro-rise 0.36s both;
+}
+.ds-intro.leaving article {
+  animation: none;
+}
+.intro-top,
+.ds-intro small {
+  font-size: 12px;
+  color: var(--sub);
+}
+.intro-top strong {
+  font-size: 14px;
+  color: var(--blue);
+}
+.intro-top b {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  background: var(--soft);
+  padding: 4px 9px;
+  border-radius: 9px;
+  margin-right: 9px;
+}
+.ds-intro h2 {
+  font-size: clamp(20px, 4.8vw, 25px);
+  margin: 16px 0 0;
+  letter-spacing: -0.4px;
+}
+.intro-plot {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  align-items: center;
+  gap: 20px;
+  margin: 15px 0;
+}
+.intro-ring {
+  width: 100%;
+  position: relative;
+  justify-self: center;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  text-align: center;
+}
+.intro-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.intro-ring g {
+  transition:
+    transform 0.24s cubic-bezier(0.2, 0.85, 0.25, 1.3),
+    opacity 0.3s;
+}
+.intro-ring circle {
+  transition: stroke-width 0.2s;
+  animation: intro-draw 0.42s;
+}
+.intro-reading,
+.intro-end,
+.intro-story span {
+  animation: intro-rise 0.18s both;
+}
+.intro-reading {
+  color: var(--sub);
+  font-size: 14px;
+}
+.intro-reading strong {
+  display: block;
+  color: var(--ink);
+  font-size: clamp(26px, 6vw, 34px);
+  letter-spacing: -1px;
+  line-height: 1.25;
+}
+.intro-end {
+  font-size: 16px;
+  font-size: clamp(12px, 9cqw, 21px);
+  font-weight: 650;
+  line-height: 1.4;
+}
+.intro-row {
+  padding: 9px 12px;
+  gap: 9px;
+  color: var(--sub);
+  border-radius: 10px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.intro-row i {
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+}
+.intro-row span {
+  margin-left: auto;
+}
+.intro-row[data-active='true'] {
+  background: var(--soft);
+  color: var(--blue);
+  font-weight: 650;
+}
+.intro-story {
+  border-left: 4px solid var(--blue);
+  padding-left: 11px;
+  margin: 16px 0;
+  display: flex;
+  align-items: center;
+  min-height: 3em;
+  font-weight: 500;
+  line-height: 1.5;
+}
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-draw {
+  from {
+    stroke-dasharray: 0 360;
+  }
+}
+@media (max-width: 590px) {
+  .ds-intro article {
+    max-width: 430px;
+    padding: 21px 19px 14px;
+  }
+  .intro-plot {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    margin: 9px 0;
+  }
+  .intro-ring {
+    width: clamp(140px, 27vh, 222px);
+  }
+  .intro-row {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  .intro-story {
+    margin: 10px 0;
+  }
+}
+@media (max-height: 730px) {
+  .ds-intro {
+    padding-top: 54px;
+    padding-bottom: 6px;
+  }
+  .ds-intro article {
+    padding: 14px 16px 8px;
+  }
+  .intro-ring {
+    width: min(100%, 24vh);
+  }
+  .intro-row {
+    padding: 5px 10px;
+  }
+  .intro-story {
+    font-size: 14px;
+    margin: 7px 0;
+  }
+  .intro-plot {
+    margin: 6px 0;
+    gap: 4px;
+  }
+  .ds-intro h2 {
+    margin-top: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-intro * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

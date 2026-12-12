@@ -4,13 +4,16 @@ APK 交付校验（一次性校验脚本，不属于交付物）。1.5 版扩充
      —— 这是「APK 缺的网页版功能都补上了」最强的一条证据，比 grep 关键字硬。
   2) 特性闸：包内 JS/CSS 里必须找得到本轮补齐的几件事各自的稳定标记（只为让人读得懂，
      真正的口径是第 1 条的逐字节一致）。
-  3) 版本号：versionName 从命令行传入（由 aapt2 dump badging 读出），在清单二进制里能找到。
+  3) 由 aapt2 解析打包后的清单，对比 versionName 和 versionCode。
 用法：python apk-verify.py [versionName] [versionCode]
 """
 import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
+from pathlib import Path
 import sys
 import zipfile
 
@@ -105,7 +108,15 @@ with zipfile.ZipFile(APK) as archive:
     add("异步分块齐备（含 >500KB 的懒加载大件）", len(async_names) > 50 and bool(big_async),
         f"分块 = {len(async_names)} 个；大件 = {[os.path.basename(n) for n in big_async]}")
 
-    add("versionName 在清单里可读出来", want_name.encode() in raw, f"期望 {want_name}")
+    sdk = Path(os.environ.get("ANDROID_SDK_ROOT") or os.environ.get("ANDROID_HOME") or r"E:\SDK_addedbymyself")
+    aapt = shutil.which("aapt2")
+    if not aapt:
+        candidates = list((sdk / "build-tools").glob("*/aapt2.exe"))
+        aapt = str(max(candidates, key=lambda p: tuple(map(int, re.findall(r"\d+", p.parent.name)))))
+    package = subprocess.check_output([aapt, "dump", "badging", APK]).decode("utf-8", "replace").splitlines()[0]
+    attrs = dict(re.findall(r"(\w+)='([^']*)'", package))
+    for field, expected in (("versionName", want_name), ("versionCode", want_code)):
+        add(f"{field} 与清单一致", attrs.get(field) == expected, f"期望 {expected}，实际 {attrs.get(field)}")
     assets_count = len(asset_names)
 
 add("ZIP 条目总数 > 50", len(names) > 50, f"条目数 = {len(names)}，assets/www 下 = {assets_count}")

@@ -31,6 +31,7 @@ import {
 } from '../../services/chat/view.js'
 import { Tooltip } from '../base/Tooltip.js'
 import { Markdown } from '../markdown/Markdown.js'
+import { InThinking } from '../markdown/CodeBlock.js'
 import { SiteThumbnails } from '../search/SiteLogo.js'
 import { toggleSearchPanel, useSearchPanel } from '../search/searchPanelState.js'
 import styles from './ReplyArea.module.css'
@@ -131,12 +132,14 @@ const StepItem = ({
         streaming && lastBlock?.startedAt !== undefined && lastBlock.endedAt === undefined
       return (
         <ContentItem isLast={isLast} active={thinking}>
-          <Markdown
-            content={step.blocks.map((block) => block.thinking).join('')}
-            loading={thinking}
-            cacheKey={`${message.id}-${step.key}`}
-            disableLink
-          />
+          <InThinking.Provider value>
+            <Markdown
+              content={step.blocks.map((block) => block.thinking).join('')}
+              loading={thinking}
+              cacheKey={`${message.id}-${step.key}`}
+              disableLink
+            />
+          </InThinking.Provider>
         </ContentItem>
       )
     }

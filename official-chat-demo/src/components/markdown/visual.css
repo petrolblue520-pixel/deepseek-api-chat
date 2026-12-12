@@ -1,0 +1,198 @@
+.md-code-actions,
+.visual-options,
+.visual-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.visual-examples {
+  flex: none;
+  margin-bottom: 12px;
+}
+.visual-examples summary {
+  width: fit-content;
+  color: var(--dsw-alias-brand-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+.visual-examples > .visual-options {
+  margin: 12px 0;
+}
+
+.md-code-block.md-visual,
+.visual-dialog {
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  border: 1px solid var(--dsw-alias-border-l2);
+  box-sizing: border-box;
+  min-width: 0;
+}
+.md-visual > .md-code-block-banner {
+  background: var(--dsw-alias-bg-skeleton);
+}
+.visual-dialog {
+  width: min(1050px, 96vw);
+  max-width: 96vw;
+  max-height: 92vh;
+  padding: 0;
+  border-radius: 16px;
+  overscroll-behavior: contain;
+}
+.visual-dialog::backdrop {
+  background: rgba(10, 16, 32, 0.48);
+}
+.visual-header {
+  padding: 10px 14px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+}
+.visual-scroll {
+  max-height: calc(92vh - 64px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.visual-dialog .md-mermaid-diagram > svg {
+  width: 100% !important;
+  max-width: none !important;
+  max-height: calc((92vh - 100px) * var(--visual-scale));
+}
+.visual-dialog .md-mermaid-diagram {
+  padding: calc(16px * var(--visual-scale));
+}
+:is(.md-visual, .visual-dialog) .mindmap-node line {
+  stroke: none !important;
+}
+:is(.md-visual, .visual-dialog) .md-mermaid-diagram .edge[class*='section-edge-'] {
+  stroke-width: 6px !important;
+}
+.visual-dialog .visual-options button {
+  min-width: 32px;
+}
+.visual-header .visual-options button {
+  font-size: 18px;
+}
+.visual-header .visual-options button[title] {
+  font-size: 13px;
+}
+.visual-options {
+  flex-wrap: wrap;
+}
+.visual-options button,
+.visual-pie button {
+  font: 13px/20px var(--dsw-font-family);
+  border: none;
+  border-radius: 8px;
+  padding: 5px 9px;
+  color: var(--dsw-alias-label-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+.visual-options button:hover,
+.visual-pie button:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.visual-options button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.visual-options button[aria-pressed='true'],
+.visual-pie button[aria-pressed='true'] {
+  background: rgba(83, 126, 250, 0.12);
+  color: var(--dsw-alias-brand-primary);
+  font-weight: 600;
+}
+.visual-chart,
+.visual-error {
+  padding: 16px;
+  font: 14px/1.5 var(--dsw-font-family);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.visual-error pre {
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre;
+  font-size: 13px;
+}
+.visual-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.visual-readout {
+  color: var(--dsw-alias-label-secondary);
+  margin: 12px 0 6px;
+}
+.visual-readout strong {
+  margin-left: 6px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 18px;
+}
+.visual-plot {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  color: var(--dsw-alias-label-secondary);
+}
+.visual-plot > svg {
+  display: block;
+  max-width: none;
+}
+.visual-point,
+.visual-pie circle {
+  cursor: pointer;
+}
+.visual-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 12px;
+}
+.visual-pie > div {
+  flex: 1 1 150px;
+  max-width: 360px;
+  min-width: 0;
+}
+.visual-pie button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.visual-pie button span {
+  flex: 1;
+}
+.visual-pie i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.visual-plot table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 0;
+}
+.visual-plot table :is(td, th) {
+  padding: 8px;
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+  text-align: left;
+}
+.visual-plot table :is(td, th):last-child {
+  text-align: right;
+}
+@media (max-width: 480px) {
+  .visual-chart {
+    padding: 12px;
+  }
+  .visual-options button {
+    padding-inline: 6px;
+  }
+  .md-visual .md-code-block-banner button {
+    padding-inline: 6px;
+  }
+}

@@ -14,6 +14,7 @@ import {
   type HistoryImportProgress,
 } from '../src/services/chat/history/importProgress.js'
 import {
+  prepareArchive,
   readArchive,
   skipEntry,
   type ArchiveEntry,
@@ -69,6 +70,29 @@ const drain = async (
 
 /** 断言全部跑完的 Promise；入口 await 之后再打印「全部通过」 */
 export const importProgressChecks = (async () => {
+  {
+    const entries = Object.fromEntries(
+      Array.from({ length: 3000 }, (_, index) => [
+        `chat_sessions/${index}-${'a'.repeat(80)}.json`,
+        new Uint8Array([1]),
+      ])
+    )
+    const readSizes: number[] = []
+    class CountedFile extends File {
+      override slice(start?: number, end?: number, contentType?: string): Blob {
+        const blob = super.slice(start, end, contentType)
+        readSizes.push(blob.size)
+        return blob
+      }
+    }
+    const file = new CountedFile([zipSync(entries)], 'deepseek_data-test.zip')
+    const archive = await prepareArchive(file)
+    eq(archive.entries.length, 3000, '跨块扫描时保留所有目录条目')
+    eq(archive.entries.at(-1)?.path, Object.keys(entries).at(-1), '正确读取跨块后的路径')
+    assert(readSizes.length < 10, '大目录只触发少量文件读取')
+    assert(readSizes.every((size) => size <= 256 * 1024), '目录文件读取保持有界')
+  }
+
   console.log('\n[import-progress 1] percentOf 边界')
   {
     eq(percentOf(0, 100), 0, '一个字节都没解出来 → 0%')

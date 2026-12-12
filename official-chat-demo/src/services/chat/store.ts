@@ -16,6 +16,7 @@ import {
   type Provider,
 } from '../providers.js'
 import { useSettings } from '../settings.js'
+import { visualPromptFor } from '../markdown/visualization.js'
 import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from './branches.js'
 import * as db from './db.js'
 import {
@@ -1692,9 +1693,12 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
         costAt = Date.now()
         // 只有官方协议支持服务端标题与联网工具，其余走本地标题和纯对话
         const wantsTitle = titleRequests.has(controller) && !isOpenAi(serving)
+        const visualPrompt = useSettings.getState().visualReplies
+          ? visualPromptFor(prepared.question.content)
+          : ''
         const anthropicBody: CreateMessageRequest = {
           model,
-          system: SYSTEM_PROMPT,
+          system: visualPrompt ? SYSTEM_PROMPT + '\n\n' + visualPrompt : SYSTEM_PROMPT,
           messages,
           thinking: { type: initial.thinking ? 'enabled' : 'disabled' },
           safety_check: SAFETY_CHECK,
@@ -1713,7 +1717,7 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           thinkingFields.thinking !== undefined || thinkingFields.reasoning_effort !== undefined
         const openAiBody: OpenAiRequestBody = {
           model,
-          messages: toOpenAiMessages(messages),
+          messages: toOpenAiMessages(messages, visualPrompt),
           stream: true,
           stream_options: { include_usage: true },
           ...thinkingFields,

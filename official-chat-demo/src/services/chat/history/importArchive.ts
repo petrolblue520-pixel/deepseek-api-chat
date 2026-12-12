@@ -8,10 +8,12 @@ import { toLocalSession } from './toLocal.js'
 import {
   ArchiveError,
   isZipFile,
-  readArchive,
+  prepareArchive,
   readEntry,
+  readPreparedArchive,
   skipEntry,
   type ArchiveEntry,
+  type PreparedArchive,
 } from './zipReader.js'
 
 /** 从原件字节补充图片 MIME；无法识别时为空字符串，图片身份仍由归档的 is_image 决定。 */
@@ -55,22 +57,23 @@ const readJson = async (entry: ArchiveEntry): Promise<unknown> => {
  * 检查 ZIP 格式、首个 manifest 条目及格式版本。
  * 校验失败时保留正在生成的回答和现有暂存数据。
  */
-export const checkArchiveFormat = async (file: File): Promise<void> => {
+export const checkArchiveFormat = async (file: File): Promise<PreparedArchive> => {
   if (!(await isZipFile(file))) {
     fail('backupUnrecognized')
   }
   try {
-    for await (const entry of readArchive(file)) {
+    const archive = await prepareArchive(file)
+    for await (const entry of readPreparedArchive(archive)) {
       if (entry.path !== MANIFEST_PATH) {
         fail('backupUnrecognized')
       }
       checkManifest(await readJson(entry))
-      return
+      return archive
     }
   } catch (error) {
     throw error instanceof ArchiveError ? new BackupError('backupIncomplete') : error
   }
-  fail('backupUnrecognized')
+  return fail('backupUnrecognized')
 }
 
 /**
@@ -82,12 +85,9 @@ export const checkArchiveFormat = async (file: File): Promise<void> => {
  * 不传时行为与原来完全一致。
  */
 export const importArchive = async (
-  file: File,
+  archive: PreparedArchive,
   onProgress?: HistoryImportProgressCallback
 ): Promise<void> => {
-  if (!(await isZipFile(file))) {
-    fail('backupUnrecognized')
-  }
   const imported = new Set<string>()
   const images = new Map<string, string>()
   /** 已保存的原件：文件 ID → MIME。同一图片出现在多个会话目录时只保存一次。 */
@@ -108,7 +108,7 @@ export const importArchive = async (
   }
 
   try {
-    for await (const entry of readArchive(file, onProgress)) {
+    for await (const entry of readPreparedArchive(archive, onProgress)) {
       const { path } = entry
       const sessionId = parseSessionPath(path)
       if (!manifest) {

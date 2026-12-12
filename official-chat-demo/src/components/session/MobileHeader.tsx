@@ -22,6 +22,7 @@ export const MobileHeader = ({
         size="xl"
         tone="primary"
         icon={<IconMenuOutline20 />}
+        data-menu-target=""
         aria-label={t('expandSiderbarButton')}
         onClick={openMobileSider}
       />

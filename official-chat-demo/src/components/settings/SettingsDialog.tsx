@@ -40,6 +40,7 @@ import {
   setLocale,
   setLocation,
   setThemePreference,
+  setVisualReplies,
   useSettings,
   type ThemePreference,
 } from '../../services/settings.js'
@@ -49,7 +50,8 @@ import { IconButton } from '../base/IconButton.js'
 import { Modal } from '../base/Modal.js'
 import { Select } from '../base/Select.js'
 import { showToast } from '../base/toastState.js'
-import { ProviderSettings } from './ProviderSettings.js'
+import { Capability, ProviderSettings } from './ProviderSettings.js'
+import { VisualExamples } from '../markdown/VisualExamples.js'
 import { closeSettings, useSettingsDialog, type SettingsSection } from './settingsDialogState.js'
 import styles from './Settings.module.css'
 
@@ -248,6 +250,7 @@ const SettingsContent = ({ mobile, phase }: { mobile: boolean; phase: SheetPhase
         {section === 'general' ? (
           <>
             <ThemeSetting />
+            <VisualSetting />
             <LocaleSetting />
             <LocationSetting />
           </>
@@ -610,10 +613,23 @@ const themeOptions: { value: ThemePreference; label: TranslationKey; icon: React
   },
 ]
 
-/**
- * 主题项：标题下方浅色 / 深色 / 跟随系统三个选块。
- * 与下方语言选项连续排列。
- */
+const VisualSetting = () => {
+  const t = useTranslate()
+  const enabled = useSettings((state) => state.visualReplies)
+  return (
+    <>
+      <Capability
+        label={t('visualReplies')}
+        checked={enabled}
+        onChange={setVisualReplies}
+        hint={t('visualHint')}
+      />
+      {enabled && <VisualExamples />}
+    </>
+  )
+}
+
+/** 主题项：标题下方浅色 / 深色 / 跟随系统三个选块。 */
 const ThemeSetting = () => {
   const t = useTranslate()
   const themePreference = useSettings((state) => state.themePreference)
@@ -706,13 +722,12 @@ const useHistoryImport = () => {
     setFile(null)
     setBusy(true)
     setStatus(null)
-    // 先亮出 0%，不用等第一批字节解出来；之后由节流后的回调推进
-    setProgress({ percent: 0, phase: 'extract' })
+    setProgress({ percent: 0, phase: 'prepare' })
     try {
       const count = await importHistory(file, (next) => setProgress(next))
       setStatus({ key: count === 1 ? 'historyImportedOne' : 'historyImported', params: { count } })
-    } catch {
-      setStatus({ key: 'historyImportFailed', error: true })
+    } catch (error) {
+      setStatus(errorStatus('historyImportError', error))
     } finally {
       importing.current = false
       setBusy(false)
@@ -729,16 +744,21 @@ const useHistoryImport = () => {
  */
 const ImportProgress = ({ progress }: { progress: HistoryImportProgress }) => {
   const t = useTranslate()
-  const committing = progress.phase === 'commit'
+  const extracting = progress.phase === 'extract' && progress.percent > 0
+  const label = {
+    prepare: 'historyImportPreparing',
+    extract: 'historyImporting',
+    commit: 'historyImportCommitting',
+  } as const
   return (
     <div className={styles.importProgress}>
       <div
-        className={clsx(styles.importProgressTrack, committing && styles.importProgressBusy)}
+        className={clsx(styles.importProgressTrack, !extracting && styles.importProgressBusy)}
         role="progressbar"
         aria-label={t('historyImporting')}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={committing ? undefined : progress.percent}
+        aria-valuenow={extracting ? progress.percent : undefined}
       >
         <div
           className={styles.importProgressFill}
@@ -746,9 +766,9 @@ const ImportProgress = ({ progress }: { progress: HistoryImportProgress }) => {
         />
       </div>
       <div className={styles.importProgressText}>
-        {committing
-          ? t('historyImportCommitting')
-          : t('historyImportProgress', { percent: progress.percent })}
+        {extracting
+          ? t('historyImportProgress', { percent: progress.percent })
+          : t(label[progress.phase])}
       </div>
     </div>
   )

@@ -212,7 +212,11 @@ const MarkdownBlockContentOrDefinitionContent = memo(
     loading: boolean
   }) {
     // key 照旧按块的下标给：块只会往尾部追加，中途换类型也留得住位置
-    return nodes.map((node, index) => <MarkdownBlock key={index} node={node} loading={loading} />)
+    // A code fence followed by another block is complete even while more prose is streaming.
+    return nodes.map((node, index) => (
+      <MarkdownBlock key={index} node={node}
+        loading={loading && (node.type !== 'code' || index === nodes.length - 1)} />
+    ))
   }
 )
 

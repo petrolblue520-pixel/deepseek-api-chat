@@ -4,6 +4,7 @@
  */
 // 必须是第一条 import：产物以 ESM 跑，rspack 的内置模块外部桩需要先补回全局 require
 import './node-require-shim.js'
+import './visualization.test.js'
 import { OpenAiStreamNormalizer, toOpenAiMessages } from '../src/services/api/openai.js'
 import { ServerSentEventDecoder } from '../src/services/api/sse.js'
 import { toRequestMessages } from '../src/services/chat/reply.js'

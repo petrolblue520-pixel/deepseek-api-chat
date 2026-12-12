@@ -86,7 +86,9 @@ type Entry = {
   offset: number
 }
 
-const readDirectory = async (file: File): Promise<{ entries: Entry[]; offset: number }> => {
+export type PreparedArchive = { file: File; entries: Entry[]; offset: number }
+
+export const prepareArchive = async (file: File): Promise<PreparedArchive> => {
   if (file.size < 22) {
     invalid()
   }
@@ -120,12 +122,22 @@ const readDirectory = async (file: File): Promise<{ entries: Entry[]; offset: nu
   }
   const entries: Entry[] = []
   const paths = new Set<string>()
+  // WebView 可能对每次 Blob.slice 都重新打开 Android 文件提供器。
+  // 顺序扫描时复用一个窗口，只在条目跨窗口时从该条目重新读起。
+  let windowStart = 0
+  let window = new Uint8Array()
   let cursor = 0
   for (let index = 0; index < count; index++) {
     if (cursor + 46 > size) {
       invalid()
     }
-    const view = viewOf(await readBytes(file, offset + cursor, 46))
+    // 文件名和 extra 最长各 65535 字节，整个条目元数据可放进一个窗口。
+    if (cursor + Math.min(size - cursor, 46 + 2 * 0xffff) > windowStart + window.length) {
+      windowStart = cursor
+      window = await readBytes(file, offset + cursor, Math.min(size - cursor, READ_CHUNK_BYTES))
+    }
+    const entryStart = cursor - windowStart
+    const view = viewOf(window.subarray(entryStart, entryStart + 46))
     if (view.getUint32(0, true) !== 0x02014b50) {
       invalid()
     }
@@ -151,7 +163,8 @@ const readDirectory = async (file: File): Promise<{ entries: Entry[]; offset: nu
     ) {
       invalid()
     }
-    const name = await readBytes(file, offset + cursor + 46, nameLength)
+    const nameStart = entryStart + 46
+    const name = window.slice(nameStart, nameStart + nameLength)
     const path = decodePath(name, flags)
     // 目录和同名文件也不能互相覆盖。
     const identity = path.endsWith('/') ? path.slice(0, -1) : path
@@ -159,7 +172,7 @@ const readDirectory = async (file: File): Promise<{ entries: Entry[]; offset: nu
       invalid()
     }
     paths.add(identity)
-    checkExtra(await readBytes(file, offset + cursor + 46 + nameLength, extraLength))
+    checkExtra(window.subarray(nameStart + nameLength, nameStart + nameLength + extraLength))
     entries.push({
       path,
       name,
@@ -175,7 +188,7 @@ const readDirectory = async (file: File): Promise<{ entries: Entry[]; offset: nu
   if (cursor !== size) {
     invalid()
   }
-  return { entries: entries.sort((a, b) => a.offset - b.offset), offset }
+  return { file, entries: entries.sort((a, b) => a.offset - b.offset), offset }
 }
 
 const readEntryOffset = async (file: File, entry: Entry, boundary: number) => {
@@ -245,8 +258,15 @@ export async function* readArchive(
   file: File,
   onProgress?: HistoryImportProgressCallback
 ): AsyncGenerator<ArchiveEntry> {
+  yield* readPreparedArchive(await prepareArchive(file), onProgress)
+}
+
+export async function* readPreparedArchive(
+  directory: PreparedArchive,
+  onProgress?: HistoryImportProgressCallback
+): AsyncGenerator<ArchiveEntry> {
+  const { file } = directory
   const reporter = createProgressReporter(onProgress)
-  const directory = await readDirectory(file)
   // 目录条目本身没有数据，不计入分母
   const total = directory.entries.reduce(
     (sum, entry) => sum + (entry.path.endsWith('/') ? 0 : entry.size),

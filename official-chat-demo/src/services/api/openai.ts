@@ -85,7 +85,7 @@ const wrapReminder = (content: string): string => {
  * 不变式：system 只可能出现在下标 0 且最多一条，下标 ≥1 永远不会是 system ——
  * 标准 `/v1/chat/completions` 见到「system 不在开头」直接 400。
  */
-export const toOpenAiMessages = (messages: MessageParam[]): OpenAiMessage[] => {
+export const toOpenAiMessages = (messages: MessageParam[], system = ''): OpenAiMessage[] => {
   const result: OpenAiMessage[] = []
   /** 尚未落地的 reminder：等紧随其后的 user 折进来；正文为空的 user 不消耗它 */
   const pending: string[] = []
@@ -155,10 +155,10 @@ export const toOpenAiMessages = (messages: MessageParam[]): OpenAiMessage[] => {
     }
   }
   // 收尾兜底：本轮提问被空内容判掉时没有 user 可折，合并成唯一一条 system 放到开头
-  if (pending.length > 0) {
+  if (system || pending.length > 0) {
     result.unshift({
       role: 'system',
-      content: pending.map((reminder) => wrapReminder(reminder)).join('\n\n'),
+      content: [system, ...pending.map(wrapReminder)].filter(Boolean).join('\n\n'),
     })
   }
   return result
